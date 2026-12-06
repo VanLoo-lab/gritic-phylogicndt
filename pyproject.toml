@@ -1,5 +1,7 @@
 [build-system]
-requires = ["hatchling>=1.27,<2"]
+# These releases write metadata 2.5 for both archives. Its dynamic URL field
+# lets the source archive advertise repository links the fork's wheel omits.
+requires = ["hatchling>=1.32,<1.34"]
 build-backend = "patch_backend"
 backend-path = ["."]
 
@@ -7,9 +9,8 @@ backend-path = ["."]
 name = "gritic-phylogicndt"
 version = "0.1.0"
 description = "GRITIC fork of PhylogicNDT for analysis of tumor heterogeneity and evolution"
-readme = "README.md"
+dynamic = ["license", "readme", "urls"]
 requires-python = ">=3.13"
-license = "LicenseRef-PhylogicNDT"
 license-files = ["LICENSE"]
 dependencies = [
     "intervaltree>=3.1,!=3.2.0",
@@ -28,12 +29,13 @@ test = ["pytest>=8", "build>=1.2"]
 [project.scripts]
 gritic-phylogicndt = "gritic_phylogicndt.cli:main"
 
-[project.urls]
+[tool.patch.sdist-metadata]
+license = "MIT"
+readme = "README.md"
+
+[tool.patch.sdist-metadata.urls]
 Repository = "https://github.com/VanLoo-lab/gritic-phylogicndt"
 Upstream = "https://github.com/broadinstitute/PhylogicNDT"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["pyproject.toml", "patch_backend.py", "reconstruct.py", "phylogicndt.vcdiff", "LICENSE", "README.md"]
-
-[tool.hatch.build.targets.wheel]
-packages = ["gritic_phylogicndt"]
