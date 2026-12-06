@@ -26,7 +26,7 @@ The first wheel build needs access to Broad’s public Git repository. To use an
 
 ## Release inputs
 
-Patch release `0.1.0.post1` packages fork revision `17788b821cf39a1736d411f781916e3c87263fdc` (fork version `0.1.0`). The base is Broad commit `e47fb0765d20892f4d19191cca0c407c21abd50b`. The builder verifies all three SHA-256 digests before extracting the target archive. [Upstream revision](https://github.com/broadinstitute/PhylogicNDT/tree/e47fb0765d20892f4d19191cca0c407c21abd50b) · [Build-time digests](reconstruct.py)
+The patch package uses the fork’s version, `0.1.0`. It reconstructs fork commit `17788b821cf39a1736d411f781916e3c87263fdc` from Broad commit `e47fb0765d20892f4d19191cca0c407c21abd50b`. The builder verifies all three SHA-256 digests before extracting the target archive. [Upstream revision](https://github.com/broadinstitute/PhylogicNDT/tree/e47fb0765d20892f4d19191cca0c407c21abd50b) · [Build-time digests](reconstruct.py)
 
 To reproduce the delta, set `upstream` and `fork` to the respective clone paths and run the following in an empty work directory. This release used Git 2.54.0 and xdelta3 3.2.2.
 
