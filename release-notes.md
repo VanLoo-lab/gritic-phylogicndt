@@ -2,8 +2,6 @@
 
 ## Changes since Broad PhylogicNDT `e47fb07` through 0.1.0
 
-This release reconstructs the GRITIC fork at `17788b8` from Broad’s Python 2 source at `e47fb07`. If you generated cancer cell fraction (CCF) histograms with `calc_ccf` for mutations with fractional major-allele copy number, regenerate those histograms from the read counts and rerun clustering to pick up the correction. Existing histogram files retain their original probabilities. [Broad source revision](https://github.com/broadinstitute/PhylogicNDT/tree/e47fb0765d20892f4d19191cca0c407c21abd50b) · [Revisions used by the patch](reconstruct.py)
-
 ### Updating an existing run command
 
 | In scripts written for Broad PhylogicNDT | With gritic-phylogicndt 0.1.0 |
