@@ -29,21 +29,42 @@ def _verify(path: Path, expected: str) -> None:
 
 def _archive_upstream(work: Path, output: Path) -> None:
     local = os.environ.get("GRITIC_PHYLOGICNDT_UPSTREAM")
-    if local:
-        repository = Path(local).expanduser().resolve(strict=True)
-    else:
-        repository = work / "upstream.git"
-        subprocess.run(["git", "init", "--bare", "--quiet", repository], check=True)
+    if local is not None and not Path(local).is_absolute():
+        raise ValueError("GRITIC_PHYLOGICNDT_UPSTREAM must be an absolute path to a Git clone")
+
+    # Build hooks can inherit the enclosing checkout's repository and object
+    # paths. Leave the caller's transport configuration available to the fetch.
+    env = os.environ.copy()
+    for name in (
+        "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE",
+        "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_QUARANTINE_PATH", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE", "GIT_NAMESPACE",
+        "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_ATTR_SOURCE",
+    ):
+        env.pop(name, None)
+    repository = work / "upstream.git"
+    subprocess.run(
+        ["git", "init", "--bare", "--quiet", "--object-format=sha1", "--template=", repository],
+        env=env, check=True,
+    )
+    if local is None:
         subprocess.run(
-            ["git", "-C", repository, "fetch", "--depth=1", "--no-tags", UPSTREAM_URL,
-             UPSTREAM_COMMIT],
-            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, check=True,
+            ["git", "-C", repository, "-c", "protocol.version=2", "fetch",
+             "--depth=1", "--no-tags", UPSTREAM_URL, UPSTREAM_COMMIT],
+            env={**env, "GIT_TERMINAL_PROMPT": "0"}, check=True,
         )
+    else:
+        # Read the clone's objects through the empty repository. This also
+        # handles linked worktrees and ignores the clone's info/attributes.
+        objects = subprocess.check_output(
+            ["git", "-C", local, "rev-parse", "--git-path", "objects"], env=env,
+        )
+        env["GIT_OBJECT_DIRECTORY"] = str(Path(local) / os.fsdecode(objects.rstrip(b"\r\n")))
     subprocess.run(
         ["git", "-C", repository, "-c", "core.autocrlf=false", "-c", "tar.umask=0022",
          "-c", f"core.attributesFile={os.devnull}", "archive", "--format=tar",
          f"--output={output}", UPSTREAM_COMMIT],
-        env={**os.environ, "GIT_ATTR_NOSYSTEM": "1"}, check=True,
+        env={**env, "GIT_ATTR_NOSYSTEM": "1"}, check=True,
     )
 
 

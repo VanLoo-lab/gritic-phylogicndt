@@ -1,10 +1,10 @@
 # gritic-phylogicndt
 
-This package installs the GRITIC fork of PhylogicNDT for use in `gritic-pipeline`. Its source distribution contains a VCDIFF patch. When pip or uv builds the wheel, it fetches a pinned revision of Broad’s PhylogicNDT, applies the patch with `pyxdelta`, and packages the reconstructed Python modules and data files. A cached wheel can be installed directly.
+This package installs the GRITIC fork of PhylogicNDT for use in `gritic-pipeline`.
 
 ## Install
 
-Use Python 3.13 or newer and Git. From a checkout of this repository, run one of the following in the intended environment.
+Use Python 3.13 or newer. Installing from source also requires Git. From a checkout of this repository, run one of the following in the intended environment.
 
 ```sh
 python -m pip install .
@@ -22,7 +22,7 @@ uv pip install 'git+https://github.com/VanLoo-lab/gritic-phylogicndt.git'
 
 Run `gritic-phylogicndt Cluster --help` to check the installation. The Python import is `gritic_phylogicndt`.
 
-The first wheel build needs access to Broad’s public Git repository and can occur during dependency resolution. To use an existing clone instead, set `GRITIC_PHYLOGICNDT_UPSTREAM` to its absolute path. The builder reads the pinned commit from Git, so local working-tree changes do not affect the result. A fully offline install also needs the Python build and runtime dependencies available locally.
+The first source build downloads the required revision of Broad’s PhylogicNDT. For an offline build, set `GRITIC_PHYLOGICNDT_UPSTREAM` to the absolute path of a local PhylogicNDT clone containing that revision and make the Python build and runtime dependencies available locally. A cached wheel can be installed directly.
 
 ## Licence
 
