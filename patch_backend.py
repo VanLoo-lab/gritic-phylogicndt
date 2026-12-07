@@ -37,8 +37,9 @@ def _dynamic_headers(dynamic_fields):
 
 def _add_dynamic_headers(pkg_info_bytes, dynamic_headers):
     text = pkg_info_bytes.decode("utf-8")
-    head, sep, body = text.partition("\n\n")
-    lines = head.splitlines()
+    newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
+    head, sep, body = text.partition(newline * 2)
+    lines = head.split(newline)
     existing = {
         line.partition(":")[2].strip().lower()
         for line in lines
@@ -54,7 +55,7 @@ def _add_dynamic_headers(pkg_info_bytes, dynamic_headers):
     if version_index is None:
         raise ValueError("PKG-INFO is missing a Version header")
     lines[version_index + 1 : version_index + 1] = additions
-    updated = "\n".join(lines) + (sep + body if sep else "\n")
+    updated = newline.join(lines) + sep + body
     return updated.encode("utf-8")
 
 
@@ -111,8 +112,15 @@ def build_sdist(sdist_directory, config_settings=None):
     with (ROOT / "pyproject.toml").open("rb") as stream:
         config = tomllib.load(stream)
     project = config["project"]
-    dynamic_headers = _dynamic_headers(project.pop("dynamic", []))
-    project.update(config["tool"]["patch"]["sdist-metadata"])
+    dynamic_fields = project.pop("dynamic", [])
+    installer_metadata = config["tool"]["patch"]["sdist-metadata"]
+    if set(dynamic_fields) != installer_metadata.keys():
+        raise ValueError(
+            f"project.dynamic {sorted(dynamic_fields)} must match "
+            f"tool.patch.sdist-metadata {sorted(installer_metadata)}"
+        )
+    dynamic_headers = _dynamic_headers(dynamic_fields)
+    project.update(installer_metadata)
 
     builder = SdistBuilder(str(ROOT), config=config)
     archive = Path(next(builder.build(directory=str(Path(sdist_directory).resolve()), versions=["standard"])))

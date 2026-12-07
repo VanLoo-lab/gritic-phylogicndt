@@ -1,6 +1,16 @@
 # gritic-phylogicndt release notes
 
-## Changes since Broad PhylogicNDT `e47fb07` through 0.1.0
+## 0.1.1
+
+- `Cluster` now accepts only the standard 101-bin cancer cell fraction (CCF) grid, from 0 to 1 in steps of 0.01. Omit `--grid_size` or pass `--grid_size 101`. Runs that previously requested another grid size should be repeated on the standard grid. The old interpolation could lose probability mass and write rows shorter than their headers.
+- Precomputed CCF histograms must have all 101 bin coordinates and finite, nonnegative probabilities with total mass within 0.001 of one. Malformed rows and incompatible grids now produce an error before clustering. The interval writer checks the histogram and limits its search to the available bins. Each CCF table is published only after all its rows pass validation.
+- Large clusters now retain unit probability mass when their CCFs are summarized. For events timed before whole-genome doubling, the timing model prevents rounding from producing negative probabilities.
+- The 0.1.1 patch installer builds a wheel containing the corrected fork.
+- Source builds preserve CRLF metadata header boundaries and enforce agreement between the declared dynamic fields and installer metadata. Upstream reconstruction failures identify the local clone setting. The release procedure verifies the same candidate SHA-256 against its matching installer revision on each intended platform.
+
+## 0.1.0
+
+Changes since Broad PhylogicNDT `e47fb07`.
 
 ### Updating an existing run command
 

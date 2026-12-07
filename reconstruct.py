@@ -13,10 +13,10 @@ from pathlib import Path
 
 UPSTREAM_URL = "https://github.com/broadinstitute/PhylogicNDT.git"
 UPSTREAM_COMMIT = "e47fb0765d20892f4d19191cca0c407c21abd50b"
-TARGET_COMMIT = "17788b821cf39a1736d411f781916e3c87263fdc"
+TARGET_COMMIT = "490397b3c319a195bcea1101e029adf1e32e3491"
 UPSTREAM_SHA256 = "b3853eb84e880f14d079938f237dce3072e619fb4169d730b5b00d0f13476f5b"
-PATCH_SHA256 = "102bc059a960a52bc9573e5759ea28ac2646906e2e57383429a816ed486ba0c7"
-TARGET_SHA256 = "867a1267eb51ccd5bdf8055b10ab955906c458fa5899c2720840a1e5c41cbb9d"
+PATCH_SHA256 = "edaa9c8b451f629d81195a8a94a8b5f77a6bf8923f6cbb636bf3d31ff4978989"
+TARGET_SHA256 = "699ce06937afb2ddef8989438dd894ae8bb48cef60b8a8c59220f53d0e8057cd"
 PATCH_FILE = Path(__file__).resolve().with_name("phylogicndt.vcdiff")
 
 
@@ -76,8 +76,16 @@ def reconstructed_source() -> Iterator[Path]:
         work = Path(temporary)
         source = work / "upstream.tar"
         target = work / "target.tar"
-        _archive_upstream(work, source)
-        _verify(source, UPSTREAM_SHA256)
+        try:
+            _archive_upstream(work, source)
+            _verify(source, UPSTREAM_SHA256)
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            local = os.environ.get("GRITIC_PHYLOGICNDT_UPSTREAM")
+            raise RuntimeError(
+                f"Could not obtain verified upstream commit {UPSTREAM_COMMIT}: {exc}. "
+                f"Set GRITIC_PHYLOGICNDT_UPSTREAM to the absolute path of a Git clone "
+                f"containing this commit (currently {local!r})."
+            ) from exc
         # pyxdelta reads XDELTA as command-line options. Isolate it from the caller's settings.
         decoder_env = os.environ.copy()
         decoder_env.pop("XDELTA", None)
