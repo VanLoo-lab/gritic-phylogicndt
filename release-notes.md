@@ -1,5 +1,12 @@
 # gritic-phylogicndt release notes
 
+## 0.1.3
+
+- `calc_ccf` now builds its 101-bin grid as `k / 100` (matching the table schema) and snaps 1-ULP boundary roundoff near `AF = 1` so exact copy-number endpoints at unit purity keep their probability mass.
+- `--maf_input_type calc_ccf` now validates read counts as finite nonnegative integers before converting (rejecting negative fractions such as `-0.5`, non-integers such as `2.9`, and `inf` with row-specific errors), keeps stored mutation counts consistent with the columns used for CCF calculation, and skips rows whose positive copy number has no supported bin on the 101-bin CCF grid with a warning.
+- `Cluster` now reports a clear error when no eligible mutations remain after filtering or multi-sample concordance instead of failing with an `IndexError`.
+- The 0.1.3 patch installer builds a wheel containing the updated fork.
+
 ## 0.1.2
 
 - `calc_ccf` now evaluates its Beta density and binomial multiplicity weights in log space so high-depth and amplified mutations no longer underflow to `NaN` histograms during `--maf_input_type calc_ccf` clustering.
