@@ -1,5 +1,14 @@
 # gritic-phylogicndt release notes
 
+## 0.1.4
+
+- `calc_ccf` now determines the inclusive subclonal-deletion bin cutoff directly against the 101-bin grid without boundary tolerance, and removes the unused `ccf_dist_from_params` helper.
+- Mutations whose CCF calculation fails in any sample (missing or non-finite copy number, missing read counts, zero total copy number, or positive copy number below grid resolution) are now blacklisted across all samples rather than imputed as CCF 0 under `--impute`.
+- Within each sample's mutation table, matching duplicate rows for the same variant now count once while conflicting duplicates report an error naming both input lines and the differing fields. Clustering now requires at least two distinct eligible mutations after filtering and sample concordance.
+- Reference and alternate read counts are now parsed directly as exact nonnegative integers using `Decimal` across `calc_ccf`, precomputed (`tab`), and post-clustering tables (preserving integers above `2**53` and rejecting negative, fractional, non-finite, or unparseable counts). Missing required alt/ref count columns in `calc_ccf` mode raise explicit `KeyError` messages.
+- Sample information files (`.sif`) and `Patient` now reject duplicate `sample_id` values across `Cluster`, `BuildTree`, `CellPopulation`, and `Timing`. `Patient.preprocess_samples()` now resets prior concordance and obsolete imputations cleanly without duplicating single-sample `--impute` inputs, `ClusterEngine` resets stale cluster assignments on re-clustering, `Patient._make_ND_histogram()` raises `RuntimeError` if called before preprocessing, and dead legacy code (`Patient.make_ND_histogram`, `BuildTree.ClusteringResults`) has been removed.
+- The 0.1.4 patch installer builds a wheel containing the updated fork.
+
 ## 0.1.3
 
 - `calc_ccf` now builds its 101-bin grid as `k / 100` (matching the table schema) and snaps 1-ULP boundary roundoff near `AF = 1` so exact copy-number endpoints at unit purity keep their probability mass.
