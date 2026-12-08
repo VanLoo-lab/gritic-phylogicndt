@@ -126,3 +126,22 @@ def test_mismatched_dynamic_installer_metadata_fails(tmp_path, monkeypatch, decl
     monkeypatch.setattr(patch_backend, "ROOT", tmp_path)
     with pytest.raises(ValueError, match=r"project\.dynamic .* must match tool\.patch\.sdist-metadata"):
         patch_backend.build_sdist(tmp_path / "dist")
+
+
+def test_duplicate_or_overlapping_dynamic_metadata_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(patch_backend, "ROOT", tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\ndynamic = ["license", "license"]\n'
+        '[tool.patch.sdist-metadata]\nlicense = "MIT"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate entries"):
+        patch_backend.build_sdist(tmp_path / "dist")
+
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nlicense = "Apache-2.0"\ndynamic = ["license"]\n'
+        '[tool.patch.sdist-metadata]\nlicense = "MIT"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="cannot also be set statically"):
+        patch_backend.build_sdist(tmp_path / "dist")

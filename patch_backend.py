@@ -113,6 +113,15 @@ def build_sdist(sdist_directory, config_settings=None):
         config = tomllib.load(stream)
     project = config["project"]
     dynamic_fields = project.pop("dynamic", [])
+    if len(set(dynamic_fields)) != len(dynamic_fields):
+        raise ValueError(
+            f"project.dynamic contains duplicate entries: {dynamic_fields}"
+        )
+    overlap = sorted(set(dynamic_fields) & project.keys())
+    if overlap:
+        raise ValueError(
+            f"project.dynamic fields cannot also be set statically under [project]: {overlap}"
+        )
     installer_metadata = config["tool"]["patch"]["sdist-metadata"]
     if set(dynamic_fields) != installer_metadata.keys():
         raise ValueError(
