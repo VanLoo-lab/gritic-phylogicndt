@@ -28,6 +28,7 @@
 - Re-clustering a `mut_ccfs.txt` table no longer gives left-out mutations an old cluster number or fails with `KeyError`.
 - A run with only one usable mutation stops with a clear message.
 - `Patient.preprocess_samples()` can be run again after adding a sample.
+- The header of `<cohort>.log_odds.tsv` from `LeagueModel` matches its columns, so reading the file by column name gives the right values. Column positions are unchanged, and rows no longer end with a tab.
 
 ### Removed
 
@@ -90,7 +91,6 @@ First release of the GRITIC fork, based on Broad PhylogicNDT `e47fb07`. It needs
 - The same seed does not reproduce Python 2 results, because Python 3 draws different random numbers.
 - Low-depth mutations, indels and copy-number events are assigned to clusters whichever sample set them aside, not only the first. Blacklisted events are excluded, and events that cannot be placed are listed in `<patient>.unclustered.txt`.
 - HTML reports show the most common tree and any sampled at least 10 times, instead of every sampled tree.
-- `LeagueModel` gives tied events distinct ranks in random order.
 - `--seed` also applies to `Timing`, `PhylogicSim` and `LeagueModel`.
 - Creating a `TumorSample` directly applies the 8-read minimum depth. Pass `min_coverage=None` to turn it off.
 - `NDHistogram.iteritems()` is renamed to `items()`.
@@ -102,6 +102,7 @@ First release of the GRITIC fork, based on Broad PhylogicNDT `e47fb07`. It needs
 - `mut_ccfs.txt` reports allele copy numbers instead of `nan`.
 - Standalone `CellPopulation` and `Timing -s` run.
 - `GrowthKinetics` uses the times given with `-t`, which were ignored.
+- `LeagueModel` no longer favours one of the events tied on points in a simulated season. Tied events now take consecutive ranks in random order.
 - `Cluster -s` applies `--maf_input_type`.
 - `Cluster` accepts blank lines in the sample file and comment lines at the top of a mutation table.
 - Precomputed histograms load when a read count is missing.
