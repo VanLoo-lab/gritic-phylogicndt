@@ -2,29 +2,37 @@
 
 ## Do you need to rerun anything?
 
-| If you ran | With | What was wrong or has changed |
+| If you ran | With | What to do |
 | --- | --- | --- |
-| 0.1.3 or earlier | `--impute` on one sample | Mutations were counted twice. |
-| 0.1.3 or earlier | `--impute` on several samples with `calc_ccf` | A mutation whose CCF could not be calculated in one sample was given CCF 0 there. |
-| 0.1.3 or earlier | re-clustering a `mut_ccfs.txt` table with `post-clustering` | Mutations left out of the new fit could keep an old cluster number. |
-| 0.1.1 or earlier | `calc_ccf` and an allele copy number that is a fraction below 1, as is common in PURPLE data | Mutation CCFs tended to be too low, usually slightly but by 0.2 or more for some, because the calculation allowed for the mutation being in cells that had lost the allele. Clusters can change. |
-| 0.1.0 | `calc_ccf` and high-depth or amplified mutations | Some were left out of the fit. |
+| 0.1.3 or earlier | `--impute` on one sample | Rerun `Cluster` from the original mutation inputs. Older runs counted mutations twice, and re-clustering their `mut_ccfs.txt` can carry those duplicates into the new fit. |
+| 0.1.3 or earlier | `--impute` on several samples with `calc_ccf` | Rerun from the original inputs if a mutation was skipped in one sample but had an eligible observation in another. Older runs could impute it as CCF 0 in the first sample. Version 0.1.4 excludes it across the patient. |
+| 0.1.3 or earlier | re-clustering a `mut_ccfs.txt` table with `post-clustering` | Repeat the fit in 0.1.4 to clear old cluster numbers from mutations excluded from the new fit. |
+| 0.1.3 or earlier | `LeagueModel` followed by an analysis that read `<cohort>.log_odds.tsv` by column name | Repair the header and rows as described below, then repeat the downstream analysis. The existing model fit can be reused. |
+| 0.1.1 or earlier | `calc_ccf` and an allele copy number between 0 and 1, as is common in PURPLE data | Recompute CCFs and rerun clustering. The correction for cells that lost the allele can shift a mutation's estimated CCF in either direction and change its cluster assignment. |
+| 0.1.0 | `calc_ccf` and high-depth or amplified mutations | Rerun from the original mutation inputs if these mutations were left out of the fit. |
+| 0.1.0 | `Cluster` with a nonstandard `--grid_size` | Rerun with `--grid_size 101`. Older runs using other grid sizes could write malformed CCF tables. |
 
 `calc_ccf` and `post-clustering` are values of `--maf_input_type`.
+
+To repair an older `LeagueModel` log-odds TSV, keep the six data columns in their existing order and remove the trailing tab from each data row. Use the following tab-separated header.
+
+```text
+cohort	event	perm_run	log_odds_early	event_split	type
+```
 
 ## 0.1.4
 
 ### Changed
 
 - Copy numbers are compared with CCF bins without a rounding tolerance. For example, `0.09999999999999998` stops at CCF 0.09 rather than 0.10. Values with up to four decimal places are unaffected.
-- Duplicate rows for a mutation that disagree are an error. Previously the first usable row was kept. Matching rows still count once.
+- When loading original mutation counts or precomputed CCF histograms, matching rows for the same mutation in one sample count once. Conflicting rows are an error. Previously the first usable row was kept. The `post-clustering` reader still expects one row per sample and mutation in `mut_ccfs.txt`.
 - Two samples with the same `sample_id` are an error.
 - Negative, fractional or unreadable read counts are an error in precomputed-histogram and `mut_ccfs.txt` input.
 
 ### Fixed
 
-- `--impute` on a single sample no longer counts mutations twice.
-- With `calc_ccf` and several samples, a mutation whose CCF cannot be calculated in one sample is left out of all of them, including `<patient>.unclustered.txt`. Previously `--impute` gave it a CCF of 0 in that sample. A CCF cannot be calculated when a copy number or read count is missing, both allele copy numbers are zero, or the copy number is too small for any CCF bin.
+- A single-sample `--impute` run now counts each eligible mutation once when starting from the original mutation inputs.
+- With `calc_ccf`, a mutation skipped because of missing or non-finite copy number, missing read counts, zero copy number on both alleles, or a fit with no supported CCF bin at very low copy number is excluded across the patient, including from `<patient>.unclustered.txt`. Previously, if another sample had an eligible observation, `--impute` could give the skipped mutation a CCF of 0 in the affected sample. Errors that stopped the run during validation never reached imputation.
 - Re-clustering a `mut_ccfs.txt` table no longer gives left-out mutations an old cluster number or fails with `KeyError`.
 - A run with only one usable mutation stops with a clear message.
 - `Patient.preprocess_samples()` can be run again after adding a sample.
@@ -38,7 +46,7 @@
 
 ### Changed
 
-- Read counts such as `2.9`, `-0.5` or `.` are an error. Rows with empty or `NA` counts are still skipped.
+- In `calc_ccf` input, read counts such as `2.9`, `-0.5` or `.` are an error. Rows with empty or `NA` counts are skipped. In 0.1.3, precomputed histograms could still load with missing counts, and a supplied count such as `2.9` could be truncated to `2`.
 
 ### Fixed
 
@@ -65,7 +73,7 @@
 
 - `--grid_size` must be 101. Other sizes wrote malformed tables.
 - CCF histograms must have all 101 bins, no negative or non-numeric values and a total within 0.001 of 1. Invalid histograms are an error. Previously some were skipped with a warning.
-- Result tables are written only when complete.
+- `Cluster` publishes each CCF output table after all its rows have been written. `Timing` writes its TSVs directly, so an interrupted run can leave a partial timing table.
 
 ### Fixed
 
