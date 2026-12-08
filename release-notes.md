@@ -1,5 +1,12 @@
 # gritic-phylogicndt release notes
 
+## 0.1.2
+
+- `calc_ccf` now evaluates its Beta density and binomial multiplicity weights in log space so high-depth and amplified mutations no longer underflow to `NaN` histograms during `--maf_input_type calc_ccf` clustering.
+- For fractional allele copy numbers below `1` (subclonal deletions), `calc_ccf` now retains only the copy-retaining component up to and including `CCF = local_cn`, dropping the biologically impossible zero-copy component.
+- `--maf_input_type calc_ccf` now requires finite sample purity in `(0, 1]` and nonnegative allele copy numbers and read counts. Rows with zero copy number on both alleles (`local_cn_a1 = 0`, `local_cn_a2 = 0`) are skipped with a row-specific warning, matching the handling of non-finite copy numbers.
+- The 0.1.2 patch installer builds a wheel containing the updated fork.
+
 ## 0.1.1
 
 - `Cluster` now accepts only the standard 101-bin cancer cell fraction (CCF) grid, from 0 to 1 in steps of 0.01. Omit `--grid_size` or pass `--grid_size 101`. Runs that previously requested another grid size should be repeated on the standard grid. The old interpolation could lose probability mass and write rows shorter than their headers.
