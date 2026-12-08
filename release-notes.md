@@ -17,7 +17,7 @@
 ### Changed
 
 - Copy numbers are compared with CCF bins without a rounding tolerance. For example, `0.09999999999999998` stops at CCF 0.09 rather than 0.10. Values with up to four decimal places are unaffected.
-- Duplicate rows for a mutation that disagree are an error. Previously the first usable row was kept. Identical rows still count once.
+- Duplicate rows for a mutation that disagree are an error. Previously the first usable row was kept. Matching rows still count once.
 - Two samples with the same `sample_id` are an error.
 - Negative, fractional or unreadable read counts are an error in precomputed-histogram and `mut_ccfs.txt` input.
 
