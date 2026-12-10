@@ -1,6 +1,6 @@
 # gritic-phylogicndt
 
-This package installs the GRITIC fork of PhylogicNDT for use in `gritic-pipeline`.
+This package installs the GRITIC fork of PhylogicNDT for use in `gritic-pipeline`. [Release notes](release-notes.md)
 
 ## Install
 
