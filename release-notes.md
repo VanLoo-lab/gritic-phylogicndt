@@ -20,6 +20,10 @@ To repair an older `LeagueModel` log-odds TSV, keep the six data columns in thei
 cohort	event	perm_run	log_odds_early	event_split	type
 ```
 
+## 0.4.6
+
+This release updates the package version from 0.4.5 to 0.4.6 solely to synchronize its version number with the rest of the GRITIC suite. There are no functional changes from 0.4.5.
+
 ## 0.4.5
 
 This release updates the package version from 0.1.4 to 0.4.5 solely to synchronize its version number with the rest of the GRITIC suite. There are no functional changes from 0.1.4.
