@@ -13,7 +13,7 @@ from pathlib import Path
 
 UPSTREAM_URL = "https://github.com/broadinstitute/PhylogicNDT.git"
 UPSTREAM_COMMIT = "e47fb0765d20892f4d19191cca0c407c21abd50b"
-TARGET_COMMIT = "c70de3723114ccee5832e3bfd967678d2921c2db"
+TARGET_TREE = "c70de3723114ccee5832e3bfd967678d2921c2db"
 UPSTREAM_SHA256 = "b3853eb84e880f14d079938f237dce3072e619fb4169d730b5b00d0f13476f5b"
 PATCH_SHA256 = "b11db11983f4a0cc2673fbbf1614ea4bb87def9270b1880ec355e74f04bc973b"
 TARGET_SHA256 = "756320c2e014af67de124df50da99b5fed559beab3d980dc4e6cfe0264ccb40f"
@@ -70,7 +70,7 @@ def _archive_upstream(work: Path, output: Path) -> None:
 
 @contextmanager
 def reconstructed_source() -> Iterator[Path]:
-    """Yield the extracted source for TARGET_COMMIT, then remove the temporary tree."""
+    """Yield the extracted source for TARGET_TREE, then remove the temporary tree."""
     _verify(PATCH_FILE, PATCH_SHA256)
     with tempfile.TemporaryDirectory(prefix="gritic-phylogicndt-") as temporary:
         work = Path(temporary)
@@ -106,4 +106,4 @@ if __name__ == "__main__":
 
     source, patch, target = sys.argv[1:]
     if not pyxdelta.decode(infile=source, patchfile=patch, outfile=target):
-        sys.exit(f"pyxdelta failed to reconstruct fork commit {TARGET_COMMIT}")
+        sys.exit(f"pyxdelta failed to reconstruct fork tree {TARGET_TREE}")
