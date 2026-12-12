@@ -8,6 +8,7 @@ backend-path = ["."]
 
 [project]
 name = "gritic-phylogicndt"
+import-names = ["gritic_phylogicndt"]
 version = "0.4.12"
 description = "GRITIC fork of PhylogicNDT for analysis of tumor heterogeneity and evolution"
 dynamic = ["license", "readme", "urls"]
