@@ -1,25 +1,5 @@
 # gritic-phylogicndt release notes
 
-## Do you need to rerun anything?
-
-| If you ran | With | What to do |
-| --- | --- | --- |
-| 0.1.3 or earlier | `--impute` on one sample | Rerun `Cluster` from the original mutation inputs. Older runs counted mutations twice, and re-clustering their `mut_ccfs.txt` can carry those duplicates into the new fit. |
-| 0.1.3 or earlier | `--impute` on several samples with `calc_ccf` | Rerun from the original inputs if a mutation was skipped in one sample but had an eligible observation in another. Older runs could impute it as CCF 0 in the first sample. Version 0.1.4 excludes it across the patient. |
-| 0.1.3 or earlier | re-clustering a `mut_ccfs.txt` table with `post-clustering` | Repeat the fit in 0.1.4 to clear old cluster numbers from mutations excluded from the new fit. |
-| 0.1.3 or earlier | `LeagueModel` followed by an analysis that read `<cohort>.log_odds.tsv` by column name | Repair the header and rows as described below, then repeat the downstream analysis. The existing model fit can be reused. |
-| 0.1.1 or earlier | `calc_ccf` and an allele copy number between 0 and 1, as is common in PURPLE data | Recompute CCFs and rerun clustering. The correction for cells that lost the allele can shift a mutation's estimated CCF in either direction and change its cluster assignment. |
-| 0.1.0 | `calc_ccf` and high-depth or amplified mutations | Rerun from the original mutation inputs if these mutations were left out of the fit. |
-| 0.1.0 | `Cluster` with a nonstandard `--grid_size` | Rerun with `--grid_size 101`. Older runs using other grid sizes could write malformed CCF tables. |
-
-`calc_ccf` and `post-clustering` are values of `--maf_input_type`.
-
-To repair an older `LeagueModel` log-odds TSV, keep the six data columns in their existing order and remove the trailing tab from each data row. Use the following tab-separated header.
-
-```text
-cohort	event	perm_run	log_odds_early	event_split	type
-```
-
 ## 0.4.12
 
 This release updates the package version from 0.4.10 to 0.4.12 solely to synchronize its version number with the rest of the GRITIC suite. There are no functional changes from 0.4.10.
@@ -83,7 +63,7 @@ This release updates the package version from 0.1.4 to 0.4.5 solely to synchroni
 
 ### Changed
 
-- For an allele with a copy number between 0 and 1, `calc_ccf` no longer allows for the mutation being in cells that have lost the allele. CCFs and clusters can differ from earlier releases.
+- For an allele with a copy number between 0 and 1, `calc_ccf` no longer allows for the mutation being in cells that have lost the allele.
 - Mutations with zero copy number on both alleles are skipped with a warning.
 - Purity outside (0, 1], or a negative copy number or read count, is an error.
 
@@ -107,16 +87,6 @@ This release updates the package version from 0.1.4 to 0.4.5 solely to synchroni
 ## 0.1.0
 
 First release of the GRITIC fork, based on Broad PhylogicNDT `e47fb07`. It needs Python 3.13 or later and installs with pip or uv. Broad's licence covers the installed application. [Installation](README.md#install) · [Licensing](README.md#licence)
-
-### Upgrading from Broad PhylogicNDT
-
-| Broad PhylogicNDT | gritic-phylogicndt |
-| --- | --- |
-| `python PhylogicNDT.py Cluster ...` | `gritic-phylogicndt Cluster ...` or `python -m gritic_phylogicndt Cluster ...` |
-| `from data.Patient import Patient` | `from gritic_phylogicndt.data.Patient import Patient` |
-| Log written beside `PhylogicNDT.py` | `phylogicndt.log` written to the directory you run from |
-| Copy-number segments read from `.RData` | Export an ABSOLUTE `.segtab.txt` or another tab-delimited segment table. Mutations can still be read from `.RData` if `Rscript` is available. |
-| Docker install | pip or uv. The `Dockerfile` has been removed. |
 
 ### Changed
 
